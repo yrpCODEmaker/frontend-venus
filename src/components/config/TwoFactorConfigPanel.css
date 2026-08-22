@@ -179,8 +179,8 @@
 
 .secret-text-input {
   flex: 1;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid var(--border-color);
+  background: var(--color-input-bg, #ffffff);
+  border: 1px solid var(--color-input-border, #cbd5e1);
   padding: 0.5rem 0.8rem;
   border-radius: var(--radius-sm);
   font-family: monospace;
@@ -193,9 +193,9 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-dark);
   padding: 0.5rem 0.8rem;
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
@@ -204,7 +204,7 @@
 }
 
 .btn-copy-secret:hover {
-  background: var(--border-color);
+  background: var(--color-surface-3);
 }
 
 .otp-verify-input {
@@ -212,6 +212,9 @@
   letter-spacing: 0.3rem !important;
   text-align: center !important;
   font-weight: 700 !important;
+  background: var(--color-input-bg) !important;
+  color: var(--color-input-text) !important;
+  border-color: var(--color-input-border) !important;
 }
 
 .tf-confirm-form {

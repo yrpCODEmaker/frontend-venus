@@ -65,6 +65,8 @@ export const AppProvider = ({ children }) => {
   const [catalogo, setCatalogo] = useState([]);
   const [stock, setStock] = useState([]);
   const [facturas, setFacturas] = useState([]);
+  const [cotizaciones, setCotizaciones] = useState([]);
+  const [activeCotizacionId, setActiveCotizacionId] = useState(null);
   const [items, setItems] = useState([]);
   const [envios, setEnvios] = useState([]);
   const [clientes, setClientes] = useState([]);
@@ -103,6 +105,8 @@ export const AppProvider = ({ children }) => {
     setCatalogo([]);
     setStock([]);
     setFacturas([]);
+    setCotizaciones([]);
+    setActiveCotizacionId(null);
     setItems([]);
     setEnvios([]);
     setClientes([]);
@@ -189,6 +193,7 @@ export const AppProvider = ({ children }) => {
       setCatalogo(Array.isArray(data.catalogo) ? data.catalogo : []);
       setStock(Array.isArray(data.stock) ? data.stock : []);
       setFacturas(Array.isArray(data.facturas) ? data.facturas : []);
+      setCotizaciones(Array.isArray(data.cotizaciones) ? data.cotizaciones : []);
       setItems(Array.isArray(data.items) ? data.items : []);
       setEnvios(Array.isArray(data.envios) ? data.envios : []);
       setClientes(Array.isArray(data.clientes) ? data.clientes : []);
@@ -298,6 +303,8 @@ export const AppProvider = ({ children }) => {
     setCatalogo([]);
     setStock([]);
     setFacturas([]);
+    setCotizaciones([]);
+    setActiveCotizacionId(null);
     setItems([]);
     setEnvios([]);
     setClientes([]);
@@ -538,6 +545,87 @@ export const AppProvider = ({ children }) => {
   };
 
 
+  const fetchCotizaciones = async (params = {}) => {
+    try {
+      const list = await api.getCotizaciones(params);
+      if (Array.isArray(list)) {
+        setCotizaciones(list);
+      }
+      return list;
+    } catch {
+      // ErrorModal capta
+    }
+    return [];
+  };
+
+  const createCotizacion = async (cotizacionPayload) => {
+    try {
+      const res = await api.createCotizacion(cotizacionPayload);
+      if (res && res.id) {
+        showNotification(`Cotización guardada exitosamente con ID: ${res.id}`, 'success');
+        clearCart();
+        setActiveCotizacionId(null);
+        refreshData(false);
+        return res;
+      }
+    } catch {
+      // ErrorModal capta
+    }
+    return null;
+  };
+
+  const updateCotizacion = async (id, updatePayload) => {
+    try {
+      const res = await api.updateCotizacion(id, updatePayload);
+      if (res) {
+        showNotification(`Cotización #${id} actualizada exitosamente`, 'success');
+        refreshData(false);
+        return res;
+      }
+    } catch {
+      // ErrorModal capta
+    }
+    return null;
+  };
+
+  const deleteCotizacion = async (id) => {
+    try {
+      await api.deleteCotizacion(id);
+      setCotizaciones(prev => prev.filter(c => String(c.id) !== String(id)));
+      if (activeCotizacionId === id) {
+        setActiveCotizacionId(null);
+      }
+      showNotification(`Cotización #${id} eliminada exitosamente`, 'success');
+      return true;
+    } catch {
+      // ErrorModal capta
+    }
+    return false;
+  };
+
+  const emitirFacturaCotizacion = async (id, overrideData = null) => {
+    try {
+      const res = await api.emitirFacturaCotizacion(id, overrideData);
+      if (res && res.factura) {
+        showNotification(`¡Factura #${res.factura.id} emitida desde cotización exitosamente!`, 'success');
+        if (activeCotizacionId === id) {
+          setActiveCotizacionId(null);
+          clearCart();
+        }
+        refreshData(false);
+        return res;
+      }
+    } catch (err) {
+      // Re-lanzamos el error para que el llamador pueda interceptar 409/400 de stock y mostrar el modal
+      throw err;
+    }
+    return null;
+  };
+
+  const setCartItems = (newCartItems) => {
+    setCart(Array.isArray(newCartItems) ? newCartItems : []);
+  };
+
   const updateConfigValue = async (newConfig) => {
     try {
       await api.updateConfig(newConfig);
@@ -570,6 +658,10 @@ export const AppProvider = ({ children }) => {
       catalogo,
       stock,
       facturas,
+      cotizaciones,
+      setCotizaciones,
+      activeCotizacionId,
+      setActiveCotizacionId,
       items,
       envios,
       clientes,
@@ -589,9 +681,16 @@ export const AppProvider = ({ children }) => {
       addPago,
       declararPerdida,
       perdonarDeuda,
+      fetchCotizaciones,
+      createCotizacion,
+      updateCotizacion,
+      deleteCotizacion,
+      emitirFacturaCotizacion,
       updateConfigValue,
       // Carrito
       cart,
+      setCart: setCartItems,
+      setCartItems,
       addToCart,
       removeFromCart,
       updateCartQuantity,

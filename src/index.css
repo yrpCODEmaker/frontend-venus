@@ -4,36 +4,54 @@
   --color-primary: #1A3644;
   --color-primary-dark: #122631;
   --color-primary-light: #24495C;
+  --primary-color: #1A3644;
   --color-accent-green: #2E7D32;
   --color-accent-amber: #E67E22;
   --color-accent-red: #D32F2F;
   --color-accent-purple: #8E44AD;
 
   /* Backgrounds */
-  --color-bg-dark: #EEF2F6;
+  --color-bg-dark: #F8FAFC;
   --color-bg-radial: none;
   
   /* Surfaces */
   --color-surface: #FFFFFF;
-  --color-surface-2: #DEE5ED;
-  --color-surface-3: #CBD5E1;
+  --color-surface-2: #F1F5F9;
+  --color-surface-3: #E2E8F0;
   --color-surface-solid: #FFFFFF;
 
+  /* Form & Input Elements (Modo Claro Nítido y Limpio) */
+  --color-input-bg: #FFFFFF;
+  --color-input-bg-focus: #FFFFFF;
+  --color-input-border: #CBD5E1;
+  --color-input-border-focus: #1A3644;
+  --color-input-text: #0F172A;
+  --color-input-placeholder: #94A3B8;
+
+  /* Compatibility aliases */
+  --bg-primary: #F8FAFC;
+  --bg-secondary: #FFFFFF;
+  --bg-tertiary: #F1F5F9;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --border-color: #CBD5E1;
+
   /* Typography */
-  --color-text-dark: #1A3644;
-  --color-text-light: #627D98;
-  --color-text-muted: #9FB3C8;
+  --color-text-dark: #0F172A;
+  --color-text-light: #64748B;
+  --color-text-muted: #94A3B8;
 
   /* Borders & Shadows */
-  --color-border: #D1DCE5;
-  --color-border-subtle: rgba(26, 54, 68, 0.1);
-  --shadow-sm: 0 2px 8px rgba(26, 54, 68, 0.06);
-  --shadow-md: 0 4px 16px rgba(26, 54, 68, 0.08);
-  --shadow-lg: 0 8px 30px rgba(26, 54, 68, 0.12);
-  --shadow-glow: 0 0 15px rgba(26, 54, 68, 0.15);
+  --color-border: #CBD5E1;
+  --color-border-subtle: rgba(15, 23, 42, 0.08);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+  --shadow-glow: 0 0 15px rgba(26, 54, 68, 0.12);
 
   /* Nav Item Colors for Light Mode */
-  --color-nav-bg-inactive: #DEE5ED;
+  --color-nav-bg-inactive: #F1F5F9;
   --color-nav-text-inactive: #1A3644;
   --color-nav-bg-active: #1A3644;
   --color-nav-text-active: #FFFFFF;
@@ -52,6 +70,7 @@
   --color-primary: #58A6FF;
   --color-primary-dark: #1f6feb;
   --color-primary-light: #79c0ff;
+  --primary-color: #58A6FF;
   --color-accent-green: #3FB950;
   --color-accent-amber: #D29922;
   --color-accent-red: #F85149;
@@ -62,10 +81,27 @@
   --color-bg-radial: radial-gradient(circle at top right, #111b27, #090B0E 60%);
   
   /* Surfaces (Glassmorphism inspired) */
-  --color-surface: rgba(22, 27, 34, 0.7);
-  --color-surface-2: rgba(33, 38, 45, 0.8);
-  --color-surface-3: rgba(48, 54, 61, 0.9);
+  --color-surface: rgba(22, 27, 34, 0.85);
+  --color-surface-2: rgba(33, 38, 45, 0.9);
+  --color-surface-3: rgba(48, 54, 61, 0.95);
   --color-surface-solid: #161B22;
+
+  /* Form & Input Elements (Modo Oscuro Adaptable) */
+  --color-input-bg: #161B22;
+  --color-input-bg-focus: #0D1117;
+  --color-input-border: #30363D;
+  --color-input-border-focus: #58A6FF;
+  --color-input-text: #F0F6FC;
+  --color-input-placeholder: #6E7681;
+
+  /* Compatibility aliases */
+  --bg-primary: #090B0E;
+  --bg-secondary: #161B22;
+  --bg-tertiary: #21262D;
+  --text-primary: #F0F6FC;
+  --text-secondary: #8B949E;
+  --text-muted: #484F58;
+  --border-color: #30363D;
 
   /* Typography */
   --color-text-dark: #F0F6FC;
@@ -120,8 +156,49 @@ button {
   font-family: inherit;
 }
 
+/* Universal Form Controls & Inputs */
 input, select, textarea {
   font-family: inherit;
+  color: var(--color-input-text);
+  background-color: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--color-input-placeholder);
+  opacity: 1;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--color-input-border-focus);
+  background-color: var(--color-input-bg-focus);
+  box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+}
+
+select option {
+  background-color: var(--color-surface-solid);
+  color: var(--color-input-text);
+}
+
+/* Base Input Group Global Rule */
+.input-group input,
+.input-group select,
+.input-group textarea {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  background-color: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  color: var(--color-input-text);
+}
+
+.input-group input:focus,
+.input-group select:focus,
+.input-group textarea:focus {
+  border-color: var(--color-input-border-focus);
+  background-color: var(--color-input-bg-focus);
 }
 
 /* Panel Utilities */

@@ -294,3 +294,128 @@ export const formatInvoiceWhatsAppText = (factura, groupedItems = [], companyInf
   return lines.join('\n');
 };
 
+/**
+ * Genera el texto formateado de una cotización listo para enviar por WhatsApp.
+ * @param {Object} cotizacion - Objeto de la cotización (con datos y/o campos planos)
+ * @param {Array} itemsList - Lista de artículos cotizados
+ * @param {Object} companyInfo - Datos de la empresa (nombre, teléfono, rnc, etc.)
+ * @returns {string} - Texto formateado listo para WhatsApp
+ */
+export const formatCotizacionWhatsAppText = (cotizacion, itemsList = [], companyInfo = {}) => {
+  if (!cotizacion) return '';
+
+  const companyName = companyInfo?.nombre_empresa || 'Muebles Venus';
+  const companyPhone = companyInfo?.telefono || '';
+  const companyRnc = companyInfo?.rnc || '';
+  const companyDir = companyInfo?.direccion || '';
+
+  // Datos del cliente
+  const clientName = [
+    cotizacion.cliente_nombre || cotizacion.cliente?.nombre || '',
+    cotizacion.cliente_apellido || cotizacion.cliente?.apellido || ''
+  ].filter(Boolean).join(' ').trim() || 'Cliente';
+
+  const clientPhone = cotizacion.cliente_telefono || cotizacion.cliente?.telefono || '';
+  const clientAddress = cotizacion.cliente_domicilio || cotizacion.cliente?.domicilio || cotizacion.direccion_entrega || '';
+
+  // Fechas y Folio
+  const cotizId = cotizacion.id ? `#${cotizacion.id}` : '';
+  const dateValue = cotizacion.fecha || cotizacion.created_at;
+  const fechaStr = dateValue
+    ? new Date(dateValue).toLocaleDateString('es-DO', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      })
+    : new Date().toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+  // Totales
+  const total = parseFloat(cotizacion.total) || 0;
+
+  const lines = [];
+
+  // Encabezado
+  lines.push(`📋 *COTIZACIÓN / PRESUPUESTO ${cotizId}*`);
+  lines.push(`🏢 *${companyName}*`);
+  if (companyRnc) lines.push(`📄 RNC: ${companyRnc}`);
+  if (companyPhone) lines.push(`📞 Tel: ${companyPhone}`);
+  if (companyDir) lines.push(`📍 ${companyDir}`);
+  lines.push(`───────────────────────`);
+
+  // Información del Cliente
+  lines.push(`👤 *Cliente:* ${clientName}`);
+  if (clientPhone) lines.push(`📱 *Tel:* ${clientPhone}`);
+  if (clientAddress) lines.push(`🏠 *Dirección:* ${clientAddress}`);
+  lines.push(`📅 *Fecha de Emisión:* ${fechaStr}`);
+
+  if (cotizacion.entrega_domicilio || cotizacion.datos?.entrega_domicilio) {
+    const dirEntrega = cotizacion.direccion_entrega || cotizacion.datos?.direccion_entrega || clientAddress;
+    lines.push(`🚚 *Entrega:* A Domicilio${dirEntrega ? ` (${dirEntrega})` : ''}`);
+  } else {
+    lines.push(`📦 *Entrega:* Retiro en Tienda`);
+  }
+
+  const garantia = cotizacion.garantia_hasta || cotizacion.datos?.garantia_hasta;
+  if (garantia) {
+    lines.push(`🛡️ *Garantía:* ${garantia}`);
+  }
+
+  lines.push(`───────────────────────`);
+  lines.push(`📋 *DETALLE DE ARTÍCULOS COTIZADOS:*`);
+
+  const list = (itemsList && itemsList.length > 0)
+    ? itemsList
+    : (cotizacion.datos?.items || cotizacion.items || []);
+
+  if (list.length === 0) {
+    lines.push(`(Sin artículos detallados)`);
+  } else {
+    list.forEach((it, idx) => {
+      const cant = it.cantidad || 1;
+      const sub = parseFloat(it.subtotal) || (parseFloat(it.precio || 0) * cant) || 0;
+      const unit = cant > 0 ? (sub / cant) : sub;
+
+      lines.push(``);
+      lines.push(`${idx + 1}️⃣ *${cant}x ${it.nombre || 'Artículo'}*`);
+      lines.push(`   ▫️ Precio: $${formatCurrency(unit)} | Subtotal: $${formatCurrency(sub)}`);
+
+      const area = formatArea(it.area);
+      const tipo = cleanFieldValue(it.tipo_mueble || it.tipo);
+      const matTela = formatMaterialAndTela(it.material, it.tela);
+      const color = cleanFieldValue(it.color);
+
+      const itemSpecs = [];
+      if (area || tipo) itemSpecs.push([area, tipo].filter(Boolean).join(' / '));
+      if (color) itemSpecs.push(`Color: ${color}`);
+      if (matTela) itemSpecs.push(matTela);
+
+      if (itemSpecs.length > 0) {
+        lines.push(`   ▫️ ${itemSpecs.join(' · ')}`);
+      }
+
+      const desc = cleanFieldValue(it.descripcion);
+      if (desc) {
+        lines.push(`   ▫️ _Nota: ${desc}_`);
+      }
+    });
+  }
+
+  lines.push(``);
+  lines.push(`───────────────────────`);
+  lines.push(`💰 *TOTAL COTIZADO:* $${formatCurrency(total)} RD$`);
+
+  const estadoStr = (cotizacion.estado || 'pendiente').toUpperCase();
+  if (estadoStr === 'FACTURADA') {
+    lines.push(`📌 *Estado:* FACTURADA (Factura: #${cotizacion.factura_id || ''})`);
+  } else {
+    lines.push(`📌 *Estado:* PENDIENTE / VIGENTE`);
+  }
+
+  lines.push(`───────────────────────`);
+  lines.push(`ℹ️ _*Nota:* Esta cotización es un presupuesto preliminar y no reserva inventario de stock ni inicia la fabricación en taller hasta que se emita la factura formal o se realice el abono correspondiente._`);
+  lines.push(``);
+  lines.push(`✨ _¡Quedamos a sus órdenes para confirmar su orden!_`);
+
+  return lines.join('\n');
+};
+

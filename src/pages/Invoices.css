@@ -176,12 +176,17 @@
 }
 
 .checkout-form input, .checkout-form select {
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-dark);
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  color: var(--color-input-text);
   padding: 0.7rem 1rem;
   border-radius: var(--radius-sm);
   outline: none;
+}
+
+.checkout-form input:focus, .checkout-form select:focus {
+  border-color: var(--color-input-border-focus);
+  background: var(--color-input-bg-focus);
 }
 
 .label-row {
@@ -288,8 +293,8 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: var(--color-surface-1);
-  border: 1px solid var(--color-border);
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
   padding: 0.5rem 0.8rem;
   border-radius: var(--radius-sm);
 }
@@ -298,7 +303,7 @@
   border: none;
   background: transparent;
   width: 100%;
-  color: var(--color-text-dark);
+  color: var(--color-input-text);
   outline: none;
   font-size: 0.85rem;
   padding: 0;
@@ -561,3 +566,269 @@
   font-size: 0.75rem;
   font-weight: 700;
 }
+
+/* ── Tab Badge ── */
+.tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--color-primary, #3b82f6);
+  color: #ffffff;
+}
+
+/* ── Banner de Modo Edición de Cotización ── */
+.active-cotizacion-banner {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(59, 130, 246, 0.08) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  border-radius: var(--radius-md, 10px);
+  margin-bottom: 0.5rem;
+}
+
+.banner-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.banner-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(99, 102, 241, 0.2);
+  color: var(--color-primary, #6366f1);
+  flex-shrink: 0;
+}
+
+.banner-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.banner-title-row strong {
+  font-size: 1.05rem;
+  color: var(--color-text-dark, #fff);
+}
+
+.banner-subtitle {
+  font-size: 0.82rem;
+  color: var(--color-text-light, #94a3b8);
+  margin: 0.2rem 0 0 0;
+}
+
+.btn-exit-cotizacion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-exit-cotizacion:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+}
+
+/* ── Badges de Tipo de Ítem (Stock / Encargo) en Carrito ── */
+.badge-item-tipo {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+
+.badge-tipo-stock {
+  background: rgba(59, 130, 246, 0.15);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.badge-tipo-encargo {
+  background: rgba(168, 85, 247, 0.15);
+  color: #a855f7;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+/* ── Botones de Acción en Checkout (Factura y Cotización) ── */
+.pos-action-buttons-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+}
+
+.btn-quote {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: rgba(var(--primary-rgb, 99, 102, 241), 0.1);
+  border: 1px solid rgba(var(--primary-rgb, 99, 102, 241), 0.35);
+  color: var(--color-primary, #6366f1);
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  transition: all var(--transition-fast, 0.2s ease);
+}
+
+.btn-quote:hover:not(:disabled) {
+  background: rgba(var(--primary-rgb, 99, 102, 241), 0.2);
+  border-color: var(--color-primary, #6366f1);
+}
+
+.btn-quote:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Filtros y Controles de Cotizaciones ── */
+.filter-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.filter-select-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--color-text-light, #94a3b8);
+}
+
+.select-filter {
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  color: var(--color-input-text);
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.85rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.btn-refresh-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--color-surface-2, #1e293b);
+  border: 1px solid var(--color-border, #334155);
+  color: var(--color-text-dark, #fff);
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-refresh-list:hover {
+  background: var(--color-surface-3, #334155);
+  border-color: var(--color-primary, #6366f1);
+}
+
+/* ── Badges de Estado de Cotizaciones ── */
+.badge-cotizacion-pendiente {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.badge-cotizacion-facturada {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.items-count-badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--color-surface-2, #1e293b);
+  border: 1px solid var(--color-border, #334155);
+  border-radius: 4px;
+  color: var(--color-text-light, #94a3b8);
+}
+
+/* ── Acciones de Tabla de Cotizaciones ── */
+.table-actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.btn-table-emit {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.btn-table-emit:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: #10b981;
+}
+
+.btn-table-whatsapp {
+  background: rgba(37, 211, 102, 0.15);
+  color: #25d366;
+  border: 1px solid rgba(37, 211, 102, 0.35);
+}
+
+.btn-table-whatsapp:hover:not(:disabled) {
+  background: rgba(37, 211, 102, 0.25);
+  border-color: #25d366;
+  color: #25d366;
+}
+
+.btn-table-delete {
+  color: var(--color-accent-red, #ef4444);
+  padding: 0.4rem;
+}
+
+.btn-table-delete:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.15);
+}
+

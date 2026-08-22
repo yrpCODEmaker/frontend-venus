@@ -70,8 +70,8 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
   border-radius: var(--radius-sm);
   padding: 0.5rem 1rem;
   flex: 1;
@@ -81,7 +81,7 @@
 .search-box input {
   background: transparent;
   border: none;
-  color: var(--color-text-dark);
+  color: var(--color-input-text);
   outline: none;
   width: 100%;
 }
@@ -95,9 +95,9 @@
 }
 
 .filter-group select {
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-dark);
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  color: var(--color-input-text);
   padding: 0.5rem 1rem;
   border-radius: var(--radius-sm);
   outline: none;
@@ -420,12 +420,17 @@
 }
 
 .input-group input, .input-group select {
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-dark);
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  color: var(--color-input-text);
   padding: 0.7rem 1rem;
   border-radius: var(--radius-sm);
   outline: none;
+}
+
+.input-group input:focus, .input-group select:focus {
+  border-color: var(--color-input-border-focus);
+  background: var(--color-input-bg-focus);
 }
 
 .form-row {

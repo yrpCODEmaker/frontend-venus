@@ -436,13 +436,14 @@ export const api = {
 
   // 3. Pull Masivo Inicial de Estado
   pullAllData: async () => {
-    const [catalogoRaw, stockRaw, facturas, itemsRaw, envios, clientes, config] = await Promise.all([
+    const [catalogoRaw, stockRaw, facturas, itemsRaw, envios, clientes, cotizaciones, config] = await Promise.all([
       request('/catalogo').catch(() => []),
       request('/stock').catch(() => []),
       request('/facturas').catch(() => []),
       request('/items').catch(() => []),
       request('/envios').catch(() => []),
       request('/clientes').catch(() => []),
+      request('/cotizaciones').catch(() => []),
       request('/config').catch(() => MOCK_DATA.config)
     ]);
 
@@ -471,6 +472,7 @@ export const api = {
       items,
       envios: Array.isArray(envios) ? envios : [],
       clientes: Array.isArray(clientes) ? clientes : [],
+      cotizaciones: Array.isArray(cotizaciones) ? cotizaciones : [],
       config: (config && typeof config === 'object') ? config : MOCK_DATA.config
     };
   },
@@ -609,6 +611,22 @@ export const api = {
     URL.revokeObjectURL(objectUrl);
   },
 
+  // 6.1. Cotizaciones (/cotizaciones)
+  getCotizaciones: (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return request(`/cotizaciones${query ? `?${query}` : ''}`);
+  },
+  getCotizacionDetail: (id) => request(`/cotizaciones/${id}`),
+  createCotizacion: (cotizacionPayload) => request('/cotizaciones', { method: 'POST', body: JSON.stringify(cotizacionPayload) }),
+  updateCotizacion: (id, patchData) => request(`/cotizaciones/${id}`, { method: 'PUT', body: JSON.stringify(patchData) }),
+  deleteCotizacion: (id) => request(`/cotizaciones/${id}`, { method: 'DELETE' }),
+  emitirFacturaCotizacion: (id, overrideData = null) => {
+    const options = { method: 'POST' };
+    if (overrideData) {
+      options.body = JSON.stringify(overrideData);
+    }
+    return request(`/cotizaciones/${id}/emitir-factura`, options);
+  },
 
   // 7. Ítems / Producción (/items)
   getItems: async (params = {}) => {
