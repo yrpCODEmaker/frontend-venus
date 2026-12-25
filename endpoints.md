@@ -511,7 +511,8 @@ Esta documentación describe la API REST completa de Venus Backend (FastAPI + SQ
 - **404 Not Found**: Factura no encontrada.
 
 > **⚙️ Configuración de empresa para facturas:**
-> Edita `company_config.json` en la raíz del proyecto para cambiar el nombre, logo, teléfono, ubicación o RNC de la empresa sin modificar código.
+> Se almacena en `company_config.json` en la misma ruta de almacenamiento persistente que la base de datos (`DATABASE_PATH`) y las imágenes (`UPLOAD_DIR`).
+> Puede consultarse y modificarse dinámicamente mediante los endpoints `GET /api/v1/config/empresa` y `PUT /api/v1/config/empresa` sin reiniciar el servidor.
 >
 > ```json
 > {
@@ -522,6 +523,177 @@ Esta documentación describe la API REST completa de Venus Backend (FastAPI + SQ
 >   "rnc": null
 > }
 > ```
+
+---
+
+### 📝 Cotizaciones (`/api/v1/cotizaciones`)
+
+Permite presupuestar y cotizar productos de stock y encargos sin descontar inventario ni activar la línea de producción hasta que el cliente decida facturar.
+
+#### `POST` `/api/v1/cotizaciones`
+* **Resumen:** Crear Cotización
+* **Descripción:** Guarda un presupuesto íntegro serializado en formato JSON en la tabla `cotizaciones`. Acepta la misma estructura base que la creación de facturas (`FacturaCreateIn` / `CotizacionCreateIn`).
+* **Permiso requerido:** `facturas_emitir`
+
+**Request Body:** `application/json` (`CotizacionCreateIn`)
+```json
+{
+  "cliente_id": "L-1",
+  "total": 35000.0,
+  "monto_pagado": 0.0,
+  "entrega_domicilio": true,
+  "direccion_entrega": "Av. Winston Churchill 100",
+  "garantia_hasta": "6 Meses",
+  "facturacion_rapida": 0,
+  "notas": "Presupuesto válido por 15 días",
+  "items": [
+    {
+      "stock_id": "L-1",
+      "cantidad": 2,
+      "tipo": "stock",
+      "subtotal": 30000.0
+    },
+    {
+      "catalogo_id": "L-1",
+      "nombre": "Cojín Personalizado",
+      "cantidad": 1,
+      "tipo": "encargo",
+      "tela": "Terciopelo",
+      "material": "Espuma",
+      "descripcion": "Acabado especial",
+      "subtotal": 5000.0
+    }
+  ]
+}
+```
+
+**Respuestas:**
+- **201 Created**:
+  ```json
+  {
+    "id": "L-cot-8a9b2c3d",
+    "cotizacion_id": "L-cot-8a9b2c3d",
+    "cliente_id": "L-1",
+    "total": 35000.0,
+    "items_count": 2,
+    "estado": "pendiente",
+    "created_at": "2026-08-18T12:00:00.000000+00:00",
+    "updated_at": "2026-08-18T12:00:00.000000+00:00"
+  }
+  ```
+- **404 Not Found**: Cliente no encontrado.
+- **422 Unprocessable Entity**: Datos de entrada inválidos.
+
+---
+
+#### `GET` `/api/v1/cotizaciones`
+* **Resumen:** Listar Cotizaciones
+* **Descripción:** Lista los presupuestos registrados con filtros por estado, búsqueda de cliente y rango de fechas. Respeta el aislamiento por prefijo de usuario.
+* **Permiso requerido:** `facturas_ver`
+
+**Parámetros Query:**
+- `search` (string, opcional): Búsqueda por ID, nombre o apellido del cliente.
+- `estado` (string, opcional): `'pendiente' | 'facturada' | 'cancelada'`.
+- `start_date` (string ISO, opcional)
+- `end_date` (string ISO, opcional)
+- `limit` (integer, por defecto 50)
+- `offset` (integer, por defecto 0)
+
+**Respuestas:**
+- **200 OK**: Array de objetos de resumen de cotizaciones (`CotizacionOut`).
+
+---
+
+#### `GET` `/api/v1/cotizaciones/{cotizacion_id}`
+* **Resumen:** Detalle de Cotización con Verificación de Stock en Tiempo Real
+* **Descripción:** Obtiene los datos íntegros guardados en la cotización e incluye la verificación en vivo (`items_verificacion_stock`) de los productos en stock para alertar al frontend si alguno requiere conversión a encargo.
+* **Permiso requerido:** `facturas_ver`
+
+**Parámetros:**
+- `cotizacion_id` [path] (string, Requerido): ID de la cotización.
+
+**Respuestas:**
+- **200 OK**:
+  ```json
+  {
+    "id": "L-cot-8a9b2c3d",
+    "cliente_id": "L-1",
+    "cliente": null,
+    "total": 35000.0,
+    "monto_pagado": 0.0,
+    "datos": { "...payload original completo..." },
+    "items_verificacion_stock": [
+      {
+        "stock_id": "L-1",
+        "nombre": "Sillón Nórdico",
+        "cantidad_cotizada": 2,
+        "cantidad_disponible": 5,
+        "existe": true,
+        "suficiente": true
+      }
+    ],
+    "estado": "pendiente",
+    "factura_id": null,
+    "created_at": "2026-08-18T12:00:00+00:00",
+    "updated_at": "2026-08-18T12:00:00+00:00"
+  }
+  ```
+- **404 Not Found**: Cotización no encontrada o eliminada.
+
+---
+
+#### `PUT` `/api/v1/cotizaciones/{cotizacion_id}`
+* **Resumen:** Actualizar Cotización
+* **Descripción:** Modifica los campos, totales, notas o lista de ítems de una cotización existente que aún no haya sido facturada.
+* **Permiso requerido:** `facturas_modificar`
+
+**Parámetros:**
+- `cotizacion_id` [path] (string, Requerido): ID de la cotización.
+
+**Request Body:** `application/json` (`CotizacionUpdateIn`)
+
+**Respuestas:**
+- **200 OK**: Cotización actualizada exitosamente.
+- **400 Bad Request**: Intento de modificar una cotización que ya fue facturada.
+- **404 Not Found**: Cotización no encontrada.
+
+---
+
+#### `DELETE` `/api/v1/cotizaciones/{cotizacion_id}`
+* **Resumen:** Eliminar Cotización
+* **Descripción:** Aplica soft delete asignando timestamp en `deleted_at`.
+* **Permiso requerido:** `facturas_modificar`
+
+**Parámetros:**
+- `cotizacion_id` [path] (string, Requerido): ID de la cotización.
+
+**Respuestas:**
+- **204 No Content**: Cotización eliminada.
+- **404 Not Found**: Cotización no encontrada.
+
+---
+
+#### `POST` `/api/v1/cotizaciones/{cotizacion_id}/emitir-factura`
+* **Resumen:** Convertir Cotización a Factura Definitiva
+* **Descripción:** Dispara la transacción ACID de facturación (`create_factura`):
+  1. Valida disponibilidad de stock en el momento de emisión.
+  2. Deduce la cantidad de stock en inventario.
+  3. Crea el registro en `facturas` y registra el pago en `pagos`.
+  4. Crea los ítems en `items` y encola en `cola_trabajos` y `envios`.
+  5. Marca la cotización como `'facturada'` y vincula el `factura_id`.
+* **Permiso requerido:** `facturas_emitir`
+
+**Parámetros:**
+- `cotizacion_id` [path] (string, Requerido): ID de la cotización.
+
+**Request Body (Opcional):** `application/json` (`CotizacionEmitirFacturaIn`)
+Permite sobreescribir `monto_pagado`, `pago_parcial`, `entrega_domicilio`, `direccion_entrega`, o enviar los `items` convertidos a encargo si el stock se agotó.
+
+**Respuestas:**
+- **201 Created**: Factura oficial emitida y cotización actualizada.
+- **400 Bad Request**: La cotización ya fue facturada previamente.
+- **409 Conflict**: Stock insuficiente para ítems de stock.
+- **404 Not Found**: Cotización no encontrada.
 
 ---
 
@@ -843,7 +1015,29 @@ Esta documentación describe la API REST completa de Venus Backend (FastAPI + SQ
 
 #### `PUT` `/api/v1/config`
 * **Resumen:** Guardar Configuración
-* **Descripción:** Reemplaza la configuración del usuario.
+* **Descripción:** Reemplaza la configuración del usuario (colores, materiales, tipos, áreas y opcionalmente sincroniza `empresa_nombre`).
+
+#### `GET` `/api/v1/config/empresa`
+* **Resumen:** Obtener Configuración de Empresa
+* **Descripción:** Retorna los datos comerciales de la empresa (`nombre`, `logo_path`, `telefono`, `ubicacion`, `rnc`) leídos desde `company_config.json` en la ruta de almacenamiento persistente.
+* **Permiso requerido:** Usuario autenticado
+
+#### `PUT` `/api/v1/config/empresa`
+* **Resumen:** Actualizar Configuración de Empresa
+* **Descripción:** Actualiza los datos comerciales de la empresa en `company_config.json`. Si `rnc` es omitido o enviado como `null`, se elimina de las facturas generadas.
+* **Permiso requerido:** `configuracion_modificar`
+* **Request Body:** `application/json` (`EmpresaConfigIn`)
+  ```json
+  {
+    "nombre": "Venus Muebles VIP",
+    "rnc": "131-99999-1",
+    "telefono": "+1 (809) 555-0000",
+    "ubicacion": "Santo Domingo, RD",
+    "logo_path": null
+  }
+  ```
+* **Respuestas:**
+  - **200 OK**: `{"status": "updated", "empresa": { ... }}`
 
 ---
 
